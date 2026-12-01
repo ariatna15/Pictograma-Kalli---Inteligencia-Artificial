@@ -80,10 +80,10 @@ const Admin = (() => {
     let h = `<div class="guia"><b>¿Cómo funciona?</b>
         <ol><li><b>Elige</b> cuántos niveles quieres y de qué tipo (cuadro de abajo).</li>
         <li><b>Revisa</b> los ejercicios que se crean; puedes cambiarlos con «✎ Editar».</li>
-        <li><b>Guarda</b> con el botón verde. El juego usará tus niveles.</li></ol></div>`;
+        <li><b>Guarda</b> con el botón verde. Se guarda <b>solo en tu navegador</b>: otros especialistas no ven tus cambios.</li></ol></div>`;
     if (aviso) h += `<div class="msg ${aviso.tipo}">${esc(aviso.texto)}</div>`;
     h += pintarAsistente();
-    h += `<h3 class="sec">Niveles del juego <small>(${API.disponible ? "se guardan en el servidor" : "sin servidor: se guardan solo en este navegador"})</small></h3>`;
+    h += `<h3 class="sec">Niveles del juego <small>(${Config.usaPropios ? "estás usando tus niveles guardados en este navegador" : "estás viendo el nivel base"})</small></h3>`;
     nivelesOrdenados().forEach(n => {
       const nv = cfg.niveles[n], retos = cfg.retos.map((r, idx) => [r, idx]).filter(([r]) => r.nivel === n);
       h += `<section class="nivel ${nv.activo === false ? "off" : ""}" data-nivel="${n}">
@@ -98,8 +98,14 @@ const Admin = (() => {
       retos.forEach(([r, idx], k) => { h += pintarReto(r, idx, k, retos.length); });
       h += `<button class="sec-btn" data-accion="nuevo-reto">+ Agregar un ejercicio a este nivel</button></section>`;
     });
-    h += `<div class="fila" style="margin:8px 0 90px"><button class="sec-btn" data-accion="nuevo-nivel">+ Agregar un nivel vacío</button>
-          <button class="sec-btn" data-accion="restaurar">↺ Volver a los niveles originales</button></div>
+    h += `<div class="fila" style="margin:8px 0 14px"><button class="sec-btn" data-accion="nuevo-nivel">+ Agregar un nivel vacío</button>
+          <button class="sec-btn" data-accion="restaurar">↺ Volver al nivel base</button>
+          <button class="sec-btn" data-accion="exportar">⬇ Exportar mis niveles</button>
+          <button class="sec-btn" data-accion="importar">⬆ Importar niveles</button>
+          <input type="file" id="archivoNiveles" accept=".json,application/json" hidden></div>
+      ${API.disponible ? `<details class="tecnico" style="margin:0 0 90px"><summary>Opciones avanzadas (administrador)</summary>
+        <p class="ayuda">Publicar cambia el nivel base que ven <b>todos</b>. En internet pide el PIN del administrador (variable ADMIN_PIN del servidor).</p>
+        <button class="sec-btn" data-accion="publicar">📢 Publicar estos niveles como nivel base</button></details>` : ""}
       <div class="pie-admin ${dirty ? "sucio" : ""}"><span>${dirty ? "● Tienes cambios sin guardar" : "✔ Todo guardado"}</span>
         <button class="guardar" data-accion="guardar">💾 Guardar cambios</button></div>`;
     raiz().innerHTML = h;
@@ -160,7 +166,7 @@ const Admin = (() => {
   function pintarAsistente() {
     asist = asist || asistenteInicial();
     let h = `<details class="asistente" ${asist.abierto !== false ? "open" : ""}><summary>🧭 Crear niveles automáticamente</summary>
-      <p class="ayuda">Dinos qué quieres y el panel arma los ejercicios. <b>Reemplaza los niveles actuales</b> (puedes volver atrás con «Volver a los niveles originales»).</p>
+      <p class="ayuda">Dinos qué quieres y el panel arma los ejercicios. <b>Reemplaza los niveles actuales</b> (puedes volver atrás con «Volver al nivel base»).</p>
       <div class="frase-grande">Quiero <span data-asist-n>${paso("n", asist.n, 1, 5)}</span> ${asist.n === 1 ? "nivel" : "niveles"}:</div>`;
     asist.filas.slice(0, asist.n).forEach((f, i) => {
       const T = TIPOS[f.tipo], casosTema = T.casos.filter(c => f.tema === "todos" || c.tema === f.tema);
@@ -278,17 +284,20 @@ const Admin = (() => {
   }
 
   // ---- validación (misma regla que el backend) ----
-  function validar() {
-    const activos = cfg.retos.filter(r => r.activo !== false && cfg.niveles[r.nivel] && cfg.niveles[r.nivel].activo !== false);
+  function validar(c = cfg) {
+    if (!c || typeof c.niveles !== "object" || !Array.isArray(c.retos)) return "El archivo no tiene el formato correcto.";
+    const activos = c.retos.filter(r => r.activo !== false && c.niveles[r.nivel] && c.niveles[r.nivel].activo !== false);
     if (!activos.length) return "Debe quedar al menos un reto activo.";
-    for (const r of cfg.retos) {
+    for (const r of c.retos) {
+      if (!r.id || r.pregunta === undefined || !Array.isArray(r.pregunta) || !Array.isArray(r.opciones) || !Array.isArray(r.correctos)) return "El archivo tiene un ejercicio incompleto.";
+      if ([...r.pregunta, ...r.opciones, ...r.correctos].some(k => !PICTOS[k])) return `${r.id}: usa un pictograma que no existe en este juego.`;
       if (!r.frase.trim()) return `${r.id}: escribe la frase del reto.`;
       if (!r.pregunta.length) return `${r.id}: la pregunta necesita al menos un pictograma.`;
       if (r.opciones.length < 2) return `${r.id}: necesita al menos 2 opciones.`;
       if (!visibles(r).length) return `${r.id}: marca al menos una opción correcta (✔).`;
       if (r.cuantos < 1 || r.cuantos > visibles(r).length) return `${r.id}: «cuántas elegir» debe estar entre 1 y ${visibles(r).length}.`;
     }
-    for (const n of nivelesOrdenados()) if (!cfg.niveles[n].titulo.trim()) return `Nivel ${n}: escribe un título.`;
+    for (const n of Object.keys(c.niveles).map(Number)) if (!String(c.niveles[n].titulo || "").trim()) return `Nivel ${n}: escribe un título.`;
     return null;
   }
 
@@ -303,18 +312,55 @@ const Admin = (() => {
     return sal;
   }
 
-  async function guardar() {
+  function guardar() {                                     // guarda SOLO en este navegador (cada especialista tiene lo suyo)
     const err = validar();
     if (err) { aviso = { tipo: "err", texto: err }; return pintar(); }
     const sal = prepararGuardado();
-    try {
-      if (API.disponible) { await API.guardarConfig(sal, getPin()); Config.borrarLocal(); aviso = { tipo: "ok", texto: "✔ Guardado en el servidor. El agente ya usa los cambios." }; }
-      else { Config.guardarLocal(sal); aviso = { tipo: "ok", texto: "✔ Guardado en este navegador." }; }
-    } catch (e) { aviso = { tipo: "err", texto: "✘ " + e.message }; return pintar(); }
-    cfg = copia(sal); dirty = false;
+    if (!Config.guardarLocal(sal)) { aviso = { tipo: "err", texto: "No se pudo guardar en este navegador (¿modo privado?). Usa «Exportar» para no perder tus niveles." }; return pintar(); }
+    cfg = copia(sal); dirty = false; Config.usaPropios = true;
     Config.aplicar(sal);
-    reiniciarJuego();
+    aviso = { tipo: "ok", texto: "✔ Guardado en este navegador. Solo tú ves estos niveles; los demás siguen con el nivel base." };
+    reiniciarJuego(); pintar();
+  }
+
+  async function publicarBase() {                          // avanzado: cambia el nivel base de TODOS (servidor)
+    const err = validar(); if (err) { aviso = { tipo: "err", texto: err }; return pintar(); }
+    try { await API.guardarConfig(prepararGuardado(), getPin()); aviso = { tipo: "ok", texto: "✔ Publicado como nivel base en el servidor." }; }
+    catch (e) { aviso = { tipo: "err", texto: "✘ " + e.message }; }
     pintar();
+  }
+
+  function volverBase() {
+    Config.borrarLocal(); Config.usaPropios = false;
+    const base = Config.base || Config.original;
+    Config.aplicar(base); cfg = copia(base); dirty = false;
+    aviso = { tipo: "ok", texto: "✔ Volviste al nivel base." };
+    reiniciarJuego(); pintar();
+  }
+
+  function exportar() {
+    if (validar()) { aviso = { tipo: "err", texto: validar() }; return pintar(); }
+    const blob = new Blob([JSON.stringify(prepararGuardado(), null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pictochoose_mis_niveles.json";
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  function importar(archivo) {
+    const lector = new FileReader();
+    lector.onload = () => {
+      try {
+        const c = JSON.parse(lector.result), err = validar(c);
+        if (err) throw new Error(err);
+        cfg = { niveles: c.niveles, retos: c.retos }; dirty = true; abiertos = new Set();
+        aviso = { tipo: "info", texto: "Archivo cargado. Revisa los niveles y pulsa «Guardar cambios» para usarlos." };
+      } catch (e) { aviso = { tipo: "err", texto: "No se pudo importar: " + e.message }; }
+      pintar();
+    };
+    lector.readAsText(archivo);
+  }
+
+  function recargar() {                                    // cuando llega el nivel base del servidor
+    cfg = null; if (!document.getElementById("panel").hidden && !document.getElementById("tabNiveles").hidden) abrir();
   }
 
   function reiniciarJuego() {                              // para que el juego use la configuración nueva
@@ -337,7 +383,7 @@ const Admin = (() => {
     const b = e.target.closest("[data-accion]"); if (!b || b.tagName === "SELECT" || b.type === "checkbox") return;
     const a = b.dataset.accion, cardR = b.closest(".reto"), cardN = b.closest(".nivel");
     const r = cardR ? cfg.retos[+cardR.dataset.i] : null, n = cardN ? +cardN.dataset.nivel : null;
-    aviso = null; if (!['guardar', 'generar', 'restaurar'].includes(a)) dirty = true;
+    aviso = null; if (!['guardar', 'generar', 'restaurar', 'exportar', 'importar', 'publicar'].includes(a)) dirty = true;
     switch (a) {
       case "guardar": return guardar();
       case "generar": {
@@ -346,8 +392,13 @@ const Admin = (() => {
         aviso = { tipo: av.length ? "info" : "ok", texto: "Niveles generados. Revísalos abajo y pulsa «Guardar y aplicar». " + av.join(" ") }; return pintar();
       }
       case "restaurar":
-        if (!confirm("Se descartarán tus cambios y se cargarán los niveles originales. ¿Continuar?")) return;
-        confirmar = null; cfg = copia(Config.original); dirty = true; aviso = { tipo: "info", texto: "Se cargaron los valores originales. Pulsa «Guardar y aplicar» para confirmarlos." }; return pintar();
+        if (!confirm("Se borrarán tus niveles guardados en este navegador y se volverá al nivel base. ¿Continuar?")) return;
+        return volverBase();
+      case "exportar": return exportar();
+      case "importar": return document.getElementById("archivoNiveles").click();
+      case "publicar":
+        if (!confirm("Esto cambia el nivel base para TODOS los especialistas. ¿Continuar?")) return;
+        return publicarBase();
       case "nuevo-nivel": {
         const nuevo = Math.max(0, ...nivelesOrdenados()) + 1;
         cfg.niveles[nuevo] = { titulo: "Nuevo nivel", icono: "⭐", voz: "", activo: false }; break;     // nace desactivado hasta tener retos
@@ -404,6 +455,7 @@ const Admin = (() => {
   }
 
   function iniciar() {
+    raiz().addEventListener("change", e => { if (e.target.id === "archivoNiveles" && e.target.files[0]) { importar(e.target.files[0]); e.target.value = ""; } }, true);
     // recordar si el especialista cerró o abrió el asistente (si no, cada cambio lo reabría)
     raiz().addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("asistente") && asist) asist.abierto = e.target.open; }, true);
     raiz().addEventListener("click", alClick);
@@ -419,5 +471,5 @@ const Admin = (() => {
   iniciar();
   document.getElementById('pinAdmin').addEventListener('change', cargarHistorico);
   if (!document.getElementById('panel').hidden) { abrir(); pintarMonitoreo(typeof registro !== 'undefined' ? registro : []); cargarHistorico(); }
-  return { abrir, pintarMonitoreo, cargarHistorico };
+  return { abrir, recargar, pintarMonitoreo, cargarHistorico };
 })();

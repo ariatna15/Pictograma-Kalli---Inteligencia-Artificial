@@ -10,6 +10,8 @@
 // ---------------------------------------------------------------------
 const Config = {
   original: JSON.parse(JSON.stringify({ niveles: NIVELES, retos: RETOS })),   // copia de datos-respaldo.js
+  base: null,                                                                  // nivel base del servidor (datos/escenarios.json)
+  usaPropios: false,
   todos: null,                                                                 // todo, incluso lo desactivado
   clave: "pictochoose_config",
   aplicar(cfg) {
@@ -29,21 +31,22 @@ const Config = {
 const API = {
   disponible: false,
   requierePin: false,
-  async init() {                       // trae escenarios y pictogramas desde /datos (vía backend)
+  async init() {                       // trae el NIVEL BASE (datos/escenarios.json) desde el backend
     try {
       const r = await fetch("/api/retos");
       if (r.ok) {
         const d = await r.json();
         PICTOS = d.pictos; if (d.frases) FRASES = d.frases;
-        Config.aplicar({ niveles: d.niveles, retos: d.retos });
+        Config.base = { niveles: d.niveles, retos: d.retos };
         this.disponible = true;
         try { this.requierePin = (await (await fetch("/api/admin/estado")).json()).requiere_pin; } catch (e) {}
-        if (typeof Admin !== "undefined" && !document.getElementById("panel").hidden) Admin.cargarHistorico();
-        return;
       }
     } catch (e) { /* sin backend: modo respaldo */ }
-    const local = Config.cargarLocal();                    // lo guardado desde el panel en este navegador
-    Config.aplicar(local && local.niveles && local.retos ? local : Config.original);
+    // Cada especialista ve SUS niveles (guardados en este navegador); si no tiene, el nivel base.
+    const base = Config.base || Config.original, local = Config.cargarLocal();
+    Config.aplicar(local && local.niveles && local.retos ? local : base);
+    Config.usaPropios = !!(local && local.niveles && local.retos);
+    if (typeof Admin !== "undefined") Admin.recargar();
   },
   async guardarConfig(cfg, pin) {      // el panel de administración guarda aquí
     const r = await fetch("/api/admin/config", {

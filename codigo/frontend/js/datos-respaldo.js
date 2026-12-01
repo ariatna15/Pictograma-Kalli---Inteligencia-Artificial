@@ -400,17 +400,20 @@ let NIVELES = {
  "4": {
   "titulo": "Cuido mi salud",
   "icono": "🩺",
-  "voz": "Nivel cuatro. Cuido mi salud"
+  "voz": "Nivel cuatro. Cuido mi salud",
+  "activo": false
  },
  "5": {
   "titulo": "Voy de compras",
   "icono": "🛒",
-  "voz": "Nivel cinco. Voy de compras"
+  "voz": "Nivel cinco. Voy de compras",
+  "activo": false
  },
  "6": {
   "titulo": "Me cuido y me visto",
   "icono": "🧼",
-  "voz": "Nivel seis. Me cuido y me visto"
+  "voz": "Nivel seis. Me cuido y me visto",
+  "activo": false
  }
 };
 let RETOS = [
