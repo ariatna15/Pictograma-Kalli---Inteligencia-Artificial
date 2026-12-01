@@ -65,8 +65,9 @@ const Voz = {
 
 // Sonidos suaves (nunca estridentes) con Web Audio
 let audioCtx = null;
+Voz.efectos = true;           // 🎵 efectos de sonido (independiente de la voz 🔊)
 function tono(notas, dur = 0.14, tipo = "sine", vol = 0.16) {
-  if (!Voz.activa) return;
+  if (!Voz.efectos) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     notas.forEach((f, i) => {
@@ -82,3 +83,6 @@ const sonidoBien  = () => tono([660, 880]);
 const sonidoMal   = () => tono([300, 260], 0.16, "triangle", 0.1);
 const sonidoFin   = () => tono([523, 659, 784, 1047], 0.16);
 
+const sonidoTap   = () => tono([520], 0.07, "sine", 0.08);                       // al tocar un pictograma
+const sonidoPista = () => tono([587, 784, 988], 0.11, "triangle", 0.1);           // "ding-ding-ding" suave: llegó una pista
+const sonidoNivel = () => tono([392, 523, 659, 784], 0.13);                       // empieza un nivel

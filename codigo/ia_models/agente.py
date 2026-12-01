@@ -15,14 +15,18 @@ RUTA_Q = Path(__file__).parent / "q_table.npy"
 
 class AgenteGuia:
     def __init__(self):
-        self.retos, self.pictos, self.mensajes, esc = cargar_datos()
-        self.picto_tag = esc.get("picto_tag", {})
+        self.recargar()
         self.q = AgenteQ()
         try:
             self.q.cargar(RUTA_Q)
             self.entrenado = True
         except (FileNotFoundError, ValueError):     # sin tabla (o de otra versión): reglas fijas
             self.entrenado = False
+
+    def recargar(self):
+        """Vuelve a leer escenarios.json (lo usa el panel de administración tras guardar cambios)."""
+        self.retos, self.pictos, self.mensajes, esc = cargar_datos()
+        self.picto_tag = esc.get("picto_tag", {})
 
     def _accion(self, estado, evento, nivel_ayuda, ultima):
         prohibidas = acciones_prohibidas(evento, ultima)

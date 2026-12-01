@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PictoViaje: El Gran Viaje</title>
+<title>PictoChoose · El Gran Viaje</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
 <link rel="stylesheet" href="css/styles.css">
@@ -13,8 +13,9 @@
 
   <!-- barra superior: marca (pulsación larga = panel del educador), progreso y sonido -->
   <div class="topbar">
-    <div class="marca" id="marca" aria-label="PictoViaje"><span>🧳</span><span id="marcaTxt" style="font-size:20px">PictoViaje</span></div>
+    <div class="marca" id="marca" aria-label="PictoChoose"><span>🧩</span><span id="marcaTxt" style="font-size:20px">PictoChoose</span></div>
     <div class="progreso" id="progreso" aria-hidden="true"></div>
+    <button class="icono" id="btnEfectos" aria-label="Activar o silenciar los efectos de sonido" title="Efectos de sonido">🎵</button>
     <button class="icono" id="btnSonido" aria-label="Activar o silenciar la voz" title="Voz">🔊</button>
   </div>
 
@@ -31,6 +32,7 @@
       <div class="paso">⭐</div>
     </div>
     <button class="btn llena" id="btnJugar">▶ Ayudar a Kalli</button>
+    <button class="link-admin" id="btnAdmin">👩‍🏫 Panel de administración</button>
     <p class="creditos">Pictogramas: ARASAAC (CC BY-NC-SA)<span id="creditoMascota"></span></p>
   </section>
 
@@ -91,24 +93,38 @@
   </div>
 </div>
 
-<!-- Panel del educador: oculto. Se abre con pulsación larga sobre "PictoViaje",
+<!-- Panel del educador: oculto. Se abre con pulsación larga sobre "PictoChoose",
      con Ctrl+Mayús+E, o entrando con  ?educador  al final de la dirección. -->
-<aside id="panel" hidden aria-label="Panel del educador">
-  <header><h2>👩‍🏫 Panel del educador</h2><button id="pCerrar" aria-label="Cerrar">✕</button></header>
-  <div class="aviso-priv">Solo para educadores/terapeutas. Registro anónimo, sin datos personales.</div>
-  <div class="resumen" id="pResumen"></div>
-  <div class="acciones">
-    <button id="pJson">⬇ JSON</button><button id="pCsv">⬇ CSV</button><button id="pLimpiar">Borrar registro</button>
+<aside id="panel" hidden aria-label="Panel para especialistas">
+  <header><h2>👩‍🏫 Panel para especialistas</h2><button id="pCerrar" aria-label="Cerrar el panel">✕ Cerrar</button></header>
+  <div class="pin-fila" id="pinFila" hidden><label for="pinAdmin">🔑 PIN</label><input type="password" id="pinAdmin" placeholder="PIN del educador" autocomplete="off"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tabBtnNiveles" class="on" data-tab="Niveles">🧩 Niveles del juego</button>
+    <button role="tab" id="tabBtnRegistro" data-tab="Registro">📊 Cómo les va</button>
+  </nav>
+  <div class="tabcont" id="tabNiveles">
+    <div id="adminNiveles"></div>
   </div>
-  <div id="registro"></div>
+  <div class="tabcont" id="tabRegistro" hidden>
+    <div class="aviso-priv">Resultados de las partidas. Son anónimos: no tienen nombres ni datos personales.</div>
+    <div id="pNiveles"></div>
+    <details class="tecnico"><summary>Ver detalle técnico y descargar datos</summary>
+      <div class="resumen" id="pResumen"></div>
+      <div class="acciones">
+        <button id="pJson">⬇ JSON</button><button id="pCsv">⬇ CSV (Excel)</button><button id="pLimpiar">Borrar registro de esta partida</button>
+      </div>
+      <div id="registro"></div>
+    </details>
+  </div>
 </aside>
 
 <!-- ?v=3: cambien el número cuando modifiquen un .js, para que el navegador no use una copia vieja -->
-<script src="js/datos-respaldo.js?v=3"></script>
-<script src="audio/indice.js?v=3" onerror="window.AUDIOS = {}"></script><!-- voz pregrabada (opcional) -->
-<script src="js/voz.js?v=3"></script>
-<script src="js/kalli.js?v=3"></script>
-<script src="js/api.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/datos-respaldo.js?v=7"></script>
+<script src="audio/indice.js?v=7" onerror="window.AUDIOS = {}"></script><!-- voz pregrabada (opcional) -->
+<script src="js/voz.js?v=7"></script>
+<script src="js/kalli.js?v=7"></script>
+<script src="js/api.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/admin.js?v=7"></script>
 </body>
 </html>

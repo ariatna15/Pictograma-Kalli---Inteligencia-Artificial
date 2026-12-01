@@ -2,16 +2,57 @@
 // COMUNICACIÓN CON EL BACKEND (Python). Si el servidor no responde, el juego
 // sigue funcionando con las reglas fijas de la demo (modo respaldo).
 // =====================================================================
+// ---------------------------------------------------------------------
+// CONFIGURACIÓN DE NIVELES Y RETOS (la edita el panel de administración, js/admin.js)
+//  - Con backend: se guarda en datos/escenarios.json.
+//  - Sin backend: se guarda en este navegador (localStorage) y se aplica al abrir el juego.
+// "activo: false" en un nivel o reto lo oculta del juego sin borrarlo.
+// ---------------------------------------------------------------------
+const Config = {
+  original: JSON.parse(JSON.stringify({ niveles: NIVELES, retos: RETOS })),   // copia de datos-respaldo.js
+  todos: null,                                                                 // todo, incluso lo desactivado
+  clave: "pictochoose_config",
+  aplicar(cfg) {
+    this.todos = JSON.parse(JSON.stringify(cfg));
+    NIVELES = JSON.parse(JSON.stringify(cfg.niveles));
+    RETOS = cfg.retos
+      .map((r, i) => [r, i])
+      .filter(([r]) => r.activo !== false && cfg.niveles[r.nivel] && cfg.niveles[r.nivel].activo !== false)
+      .sort((a, b) => a[0].nivel - b[0].nivel || a[1] - b[1])        // por nivel, respetando el orden del panel
+      .map(([r]) => r);
+  },
+  cargarLocal() { try { return JSON.parse(localStorage.getItem(this.clave)); } catch (e) { return null; } },
+  guardarLocal(cfg) { try { localStorage.setItem(this.clave, JSON.stringify(cfg)); return true; } catch (e) { return false; } },
+  borrarLocal() { try { localStorage.removeItem(this.clave); } catch (e) {} },
+};
+
 const API = {
   disponible: false,
+  requierePin: false,
   async init() {                       // trae escenarios y pictogramas desde /datos (vía backend)
     try {
       const r = await fetch("/api/retos");
-      if (!r.ok) return;
-      const d = await r.json();
-      PICTOS = d.pictos; NIVELES = d.niveles; RETOS = d.retos; if (d.frases) FRASES = d.frases;
-      this.disponible = true;
-    } catch (e) { /* modo respaldo: se usan los datos de datos-respaldo.js */ }
+      if (r.ok) {
+        const d = await r.json();
+        PICTOS = d.pictos; if (d.frases) FRASES = d.frases;
+        Config.aplicar({ niveles: d.niveles, retos: d.retos });
+        this.disponible = true;
+        try { this.requierePin = (await (await fetch("/api/admin/estado")).json()).requiere_pin; } catch (e) {}
+        if (typeof Admin !== "undefined" && !document.getElementById("panel").hidden) Admin.cargarHistorico();
+        return;
+      }
+    } catch (e) { /* sin backend: modo respaldo */ }
+    const local = Config.cargarLocal();                    // lo guardado desde el panel en este navegador
+    Config.aplicar(local && local.niveles && local.retos ? local : Config.original);
+  },
+  async guardarConfig(cfg, pin) {      // el panel de administración guarda aquí
+    const r = await fetch("/api/admin/config", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Pin": pin || "" }, body: JSON.stringify(cfg) });
+    if (!r.ok) {
+      let msg = "No se pudo guardar";
+      try { const e = await r.json(); msg = typeof e.detail === "string" ? e.detail : msg; } catch (x) {}
+      throw new Error(msg);
+    }
   },
   async decidir(estado) {              // el agente responde qué hacer
     if (!this.disponible) return null;

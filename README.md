@@ -1,4 +1,4 @@
-# PictoViaje · El Gran Viaje (Kallpa-Play AI · 1ASI0404)
+# PictoChoose · módulo "El Gran Viaje" (Kallpa-Play AI · 1ASI0404)
 
 Juego con pictogramas para la Asociación Kallpa. El **agente de IA** decide cómo ayudar al jugador
 (Q-Learning) y qué pista dar (entropía / ganancia de información).
@@ -39,7 +39,7 @@ PictoViaje/
 ```
 
 ## Cómo ejecutarlo (Visual Studio Code + Python 3.9+)
-Abrir la carpeta `PictoViaje` en VS Code, abrir una terminal (Ctrl+ñ) y:
+Abrir la carpeta `PictoChoose` en VS Code, abrir una terminal (Ctrl+ñ) y:
 ```
 python -m venv .venv                 # una sola vez: entorno aislado
 .venv\Scripts\activate               # Windows   (Mac/Linux: source .venv/bin/activate)
@@ -50,7 +50,7 @@ uvicorn codigo.backend.main:app --reload      # levanta el juego
 ```
 Abrir http://127.0.0.1:8000 en el navegador. Panel del educador: `?educador` al final de la URL.
 
-**Importante:** los comandos se ejecutan desde la carpeta `PictoViaje` (la raíz), no desde `codigo`.
+**Importante:** los comandos se ejecutan desde la carpeta `PictoChoose` (la raíz), no desde `codigo`.
 Si abren `index.html` con doble clic funciona en modo respaldo (reglas fijas, sin IA).
 
 ## Si cambian los escenarios
@@ -68,3 +68,28 @@ python -m codigo.backend.generar_audios --voz es-MX-DaliaNeural --rehacer   # pr
 ```
 Se crean `codigo/frontend/audio/*.mp3` e `indice.js`; el juego los usa solos. Si cambian frases en
 `datos/escenarios.json`, vuelvan a ejecutar el comando (solo crea los audios que faltan).
+
+
+## Panel de administración (configurar niveles) · novedades v4
+Abrir `http://127.0.0.1:8000/?educador` (o `?admin`, o pulsación larga sobre «PictoChoose», o Ctrl+Mayús+E) → pestaña **⚙️ Niveles**.
+- Activar/desactivar niveles y retos, cambiar título e ícono del nivel, reordenar, agregar y borrar.
+- Por reto: pictogramas de la pregunta, opciones y cuáles son correctas (✔), cuántas elegir, frase, pista en texto y **pictograma de la pista**.
+- **Guardar y aplicar**: con el servidor escribe `datos/escenarios.json` (deja copia `.bak`) y el agente usa los cambios al instante; sin servidor se guarda en el navegador.
+- Seguridad: en internet define la variable `ADMIN_PIN` (Render → Environment) y escríbelo en el panel; sin `ADMIN_PIN` solo se puede guardar desde el mismo computador.
+- Si cambias una frase, la voz pregrabada de esa frase ya no coincide: se usará la voz del navegador, o vuelve a correr `generar_audios.py`.
+
+## Pistas con pictogramas y sonido
+- La pista muestra **pictogramas grandes** (la idea + la respuesta en la pista explícita); al tocar un pictograma suena su nombre, y 🔊 repite la pista.
+- Botón 🎵 = efectos de sonido (toque, pista, nivel, acierto); botón 🔊 = voz de Kalli. Se activan por separado.
+
+## Asistente de niveles y monitoreo (para especialistas)
+- **🧭 Asistente** (pestaña Niveles): el especialista elige cuántos niveles quiere (1–5) y, por nivel, el **tipo** (¿Adónde voy? · ¿Qué llevo? · ¡Imprevisto!), el **tema** (p. ej. playa, parque, colegio, lluvia), la cantidad de **retos**, de **pictogramas por reto** y cuántos hay que elegir. «Generar niveles» arma todo con el catálogo de pictogramas; luego se puede ajustar a mano y «Guardar y aplicar».
+- Cada nivel muestra cuántos retos y cuántos pictogramas por reto tiene.
+- **Monitoreo** (pestaña Registro): tabla por nivel con retos completados, aciertos, intentos fallidos, pistas, respuestas mostradas y segundos por reto, de la partida actual y del histórico del servidor (`datos/resultados/registro_partidas.jsonl`).
+- Para agregar más situaciones o temas nuevos se agregan pictogramas en `datos/pictogramas.json` y casos en `TIPOS` de `js/admin.js`.
+
+## Pictogramas y niveles nuevos (v8)
+- 21 pictogramas nuevos (salud, compras, higiene, ropa, lugares): `img/necesidad`, `img/lugares`, `img/objetos`, registrados en `datos/pictogramas.json`.
+- Niveles nuevos en el juego: **4 Cuido mi salud**, **5 Voy de compras**, **6 Me cuido y me visto** (en `datos/escenarios.json`; se pueden ocultar desde el panel).
+- El asistente ahora tiene el tipo **¿Qué uso?** y los temas Salud, Compras, Higiene y Ropa.
+- Después de editar los JSON a mano: `python -m codigo.ia_models.exportar_respaldo` (desde la carpeta PictoViaje).

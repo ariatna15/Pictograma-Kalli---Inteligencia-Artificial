@@ -211,6 +211,174 @@ let PICTOS = {
    "juego",
    "playa"
   ]
+ },
+ "dolor_cabeza": {
+  "texto": "Dolor de cabeza",
+  "img": "img/necesidad/dolor de cabeza.png",
+  "emoji": "🤕",
+  "tags": [
+   "salud"
+  ]
+ },
+ "dolor_tripa": {
+  "texto": "Dolor de tripa",
+  "img": "img/necesidad/dolor de tripa.png",
+  "emoji": "🤢",
+  "tags": [
+   "salud"
+  ]
+ },
+ "fiebre": {
+  "texto": "Fiebre",
+  "img": "img/necesidad/fiebre.png",
+  "emoji": "🤒",
+  "tags": [
+   "salud"
+  ]
+ },
+ "sed": {
+  "texto": "Sed",
+  "img": "img/necesidad/sed.png",
+  "emoji": "🥤",
+  "tags": [
+   "beber"
+  ]
+ },
+ "comprar": {
+  "texto": "Comprar",
+  "img": "img/necesidad/comprar.png",
+  "emoji": "🛍️",
+  "tags": [
+   "compras"
+  ]
+ },
+ "pagar": {
+  "texto": "Pagar",
+  "img": "img/necesidad/pagar.png",
+  "emoji": "💳",
+  "tags": [
+   "compras"
+  ]
+ },
+ "lavado_manos": {
+  "texto": "Lavarse las manos",
+  "img": "img/necesidad/lavado de manos.png",
+  "emoji": "🧼",
+  "tags": [
+   "higiene"
+  ]
+ },
+ "banar": {
+  "texto": "Bañarse",
+  "img": "img/necesidad/banar.png",
+  "emoji": "🛁",
+  "tags": [
+   "higiene"
+  ]
+ },
+ "doctor": {
+  "texto": "Doctor",
+  "img": "img/lugares/doctor.png",
+  "emoji": "🧑‍⚕️",
+  "tags": [
+   "salud"
+  ]
+ },
+ "farmacia": {
+  "texto": "Farmacia",
+  "img": "img/lugares/farmacia.png",
+  "emoji": "💊",
+  "tags": [
+   "salud"
+  ]
+ },
+ "supermercado": {
+  "texto": "Supermercado",
+  "img": "img/lugares/supermercado.png",
+  "emoji": "🛒",
+  "tags": [
+   "compras"
+  ]
+ },
+ "tienda_ecologica": {
+  "texto": "Tienda ecológica",
+  "img": "img/lugares/tienda ecologica.png",
+  "emoji": "🌿",
+  "tags": [
+   "compras"
+  ]
+ },
+ "museo": {
+  "texto": "Museo",
+  "img": "img/lugares/museo.png",
+  "emoji": "🏛️",
+  "tags": [
+   "paseo"
+  ]
+ },
+ "puente": {
+  "texto": "Puente",
+  "img": "img/lugares/puente.png",
+  "emoji": "🌉",
+  "tags": [
+   "paseo"
+  ]
+ },
+ "bolsa": {
+  "texto": "Bolsa",
+  "img": "img/objetos/bolsa.png",
+  "emoji": "👜",
+  "tags": [
+   "compras"
+  ]
+ },
+ "carrito": {
+  "texto": "Carrito",
+  "img": "img/objetos/carrito.png",
+  "emoji": "🛒",
+  "tags": [
+   "compras"
+  ]
+ },
+ "dinero": {
+  "texto": "Dinero",
+  "img": "img/objetos/dinero.png",
+  "emoji": "💵",
+  "tags": [
+   "compras"
+  ]
+ },
+ "jabon": {
+  "texto": "Jabón",
+  "img": "img/objetos/jabon.png",
+  "emoji": "🧼",
+  "tags": [
+   "higiene"
+  ]
+ },
+ "champu": {
+  "texto": "Champú",
+  "img": "img/objetos/champu.png",
+  "emoji": "🧴",
+  "tags": [
+   "higiene"
+  ]
+ },
+ "polo": {
+  "texto": "Polo",
+  "img": "img/objetos/polo.png",
+  "emoji": "👕",
+  "tags": [
+   "ropa"
+  ]
+ },
+ "pantalones_cortos": {
+  "texto": "Pantalón corto",
+  "img": "img/objetos/pantalones cortos.png",
+  "emoji": "🩳",
+  "tags": [
+   "ropa"
+  ]
  }
 };
 let NIVELES = {
@@ -228,6 +396,21 @@ let NIVELES = {
   "titulo": "¡Imprevisto!",
   "icono": "⛈️",
   "voz": "Nivel tres. ¡Imprevisto!"
+ },
+ "4": {
+  "titulo": "Cuido mi salud",
+  "icono": "🩺",
+  "voz": "Nivel cuatro. Cuido mi salud"
+ },
+ "5": {
+  "titulo": "Voy de compras",
+  "icono": "🛒",
+  "voz": "Nivel cinco. Voy de compras"
+ },
+ "6": {
+  "titulo": "Me cuido y me visto",
+  "icono": "🧼",
+  "voz": "Nivel seis. Me cuido y me visto"
  }
 };
 let RETOS = [
@@ -421,6 +604,191 @@ let RETOS = [
   ],
   "frase": "En el parque hace mucho calor y tengo sed. ¿Qué busco?",
   "pista": "Tienes sed. Piensa en algo para tomar agua."
+ },
+ {
+  "id": "S1",
+  "nivel": 4,
+  "pregunta": [
+   "dolor_cabeza"
+  ],
+  "correctos": [
+   "doctor",
+   "farmacia"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "farmacia",
+   "parque",
+   "restaurante"
+  ],
+  "frase": "Me duele la cabeza. ¿Adónde voy?",
+  "pista": "Piensa en quién nos cuida la salud.",
+  "pista_picto": "dolor_cabeza"
+ },
+ {
+  "id": "S2",
+  "nivel": 4,
+  "pregunta": [
+   "fiebre"
+  ],
+  "correctos": [
+   "doctor",
+   "farmacia"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "playa",
+   "doctor",
+   "museo",
+   "parque"
+  ],
+  "frase": "Tengo fiebre. ¿Adónde voy?",
+  "pista": "Piensa en quién nos cuida la salud.",
+  "pista_picto": "fiebre"
+ },
+ {
+  "id": "S3",
+  "nivel": 4,
+  "pregunta": [
+   "dolor_tripa"
+  ],
+  "correctos": [
+   "doctor"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "restaurante",
+   "doctor",
+   "puente"
+  ],
+  "frase": "Me duele la tripa. ¿Adónde voy?",
+  "pista": "Piensa en quién nos cuida la salud.",
+  "pista_picto": "dolor_tripa"
+ },
+ {
+  "id": "C1",
+  "nivel": 5,
+  "pregunta": [
+   "comprar"
+  ],
+  "correctos": [
+   "supermercado",
+   "tienda_ecologica"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "supermercado",
+   "parque",
+   "colegio",
+   "playa"
+  ],
+  "frase": "Quiero comprar. ¿Adónde voy?",
+  "pista": "Piensa: ¿dónde se compran las cosas?",
+  "pista_picto": "comprar"
+ },
+ {
+  "id": "C2",
+  "nivel": 5,
+  "pregunta": [
+   "supermercado"
+  ],
+  "correctos": [
+   "dinero",
+   "bolsa",
+   "carrito"
+  ],
+  "cuantos": 2,
+  "opciones": [
+   "dinero",
+   "bolsa",
+   "cuaderno",
+   "paraguas",
+   "gorra"
+  ],
+  "frase": "Voy al supermercado. ¿Qué llevo? Elige dos cosas.",
+  "pista": "Piensa en cosas para comprar y cargar.",
+  "pista_picto": "supermercado"
+ },
+ {
+  "id": "C3",
+  "nivel": 5,
+  "pregunta": [
+   "pagar"
+  ],
+  "correctos": [
+   "dinero"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "carrito",
+   "dinero",
+   "bolsa"
+  ],
+  "frase": "Quiero pagar. ¿Qué necesito?",
+  "pista": "Piensa en lo que se da en la caja.",
+  "pista_picto": "pagar"
+ },
+ {
+  "id": "H1",
+  "nivel": 6,
+  "pregunta": [
+   "lavado_manos"
+  ],
+  "correctos": [
+   "jabon"
+  ],
+  "cuantos": 1,
+  "opciones": [
+   "jabon",
+   "cuaderno",
+   "pelota",
+   "mochila"
+  ],
+  "frase": "Voy a lavarme las manos. ¿Qué uso?",
+  "pista": "Piensa en algo para limpiar las manos.",
+  "pista_picto": "lavado_manos"
+ },
+ {
+  "id": "H2",
+  "nivel": 6,
+  "pregunta": [
+   "banar"
+  ],
+  "correctos": [
+   "jabon",
+   "champu"
+  ],
+  "cuantos": 2,
+  "opciones": [
+   "jabon",
+   "champu",
+   "computadora",
+   "cometa"
+  ],
+  "frase": "Voy a bañarme. ¿Qué uso? Elige dos cosas.",
+  "pista": "Piensa en cosas para estar limpios.",
+  "pista_picto": "banar"
+ },
+ {
+  "id": "H3",
+  "nivel": 6,
+  "pregunta": [
+   "soleado"
+  ],
+  "correctos": [
+   "polo",
+   "pantalones_cortos"
+  ],
+  "cuantos": 2,
+  "opciones": [
+   "polo",
+   "pantalones_cortos",
+   "abrigo",
+   "paraguas"
+  ],
+  "frase": "Hace mucho calor. ¿Qué me pongo? Elige dos cosas.",
+  "pista": "Hace calor. Piensa en ropa fresca.",
+  "pista_picto": "soleado"
  }
 ];
 let FRASES = {

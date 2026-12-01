@@ -1,8 +1,11 @@
 services:
   - type: web
-    name: pictoviaje
+    name: pictochoose
     runtime: python
     plan: free
     buildCommand: pip install -r requirements-deploy.txt
     startCommand: uvicorn codigo.backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/retos
+    envVars:
+      - key: ADMIN_PIN        # PIN del panel de administración (defínelo en el panel de Render)
+        sync: false

@@ -1,4 +1,4 @@
-// PictoViaje · lógica de la pantalla. Datos: datos-respaldo.js · Voz: voz.js · Backend: api.js
+// PictoChoose · lógica de la pantalla. Datos: datos-respaldo.js · Voz: voz.js · Backend: api.js
 // Parámetros de ayuda (informe §4.4 y §4.5)
 const MAX_ERRORES   = 3;      // tras 3 errores se muestra la respuesta, con cariño
 const SEGUNDOS_IDLE = 15;     // sin respuesta → pista media automática
@@ -71,6 +71,7 @@ function siguienteVista() {
     $("nvTitulo").textContent = n.titulo;
     pintarProgreso();
     mostrar("sNivel");
+    sonidoNivel();
     Kalli.cara("graduado", "nivelKalli");
     Voz.decir(n.voz);
   } else {
@@ -136,6 +137,7 @@ function elegir(clave, boton) {
 
   const ok = r.correctos.includes(clave);
   const nombre = PICTOS[clave].texto;
+  if (!ok) sonidoTap();
   registrar("seleccion", { pictograma: clave, correcto: ok });
 
   if (ok) {
@@ -198,13 +200,23 @@ function aplicarAyuda(nivel, origen, extra = {}) {
   Kalli.callar(); Kalli.cara("piensa");
   $("escenario").classList.remove("pulsa"); void $("escenario").offsetWidth;
   $("escenario").classList.add("pulsa");
-  // la pista también se VE: pictograma de la idea (si no es una de las opciones, para no regalar la respuesta)
-  const pp = extra.picto && PICTOS[extra.picto] && !r.opciones.includes(extra.picto) ? PICTOS[extra.picto] : null;
-  const pictoPista = pp ? `<span class="pista-picto"><img src="${encodeURI(pp.img)}" alt="${pp.texto}"
-      onerror="this.outerHTML='<span class=&quot;emoji&quot;>${pp.emoji}</span>'"></span>` : "";
-  msg.innerHTML = `<span class="bombilla">💡</span>${pictoPista}<span>${extra.mensaje || r.pista}</span>`;
+  // la pista se VE y se OYE: pictogramas grandes (la idea de la pista) + frase. Al tocarlos suena su nombre.
+  const ideas = [];                                           // claves de pictogramas de la pista
+  const pa = extra.picto && PICTOS[extra.picto] && !r.opciones.includes(extra.picto) ? extra.picto : null;
+  if (pa) ideas.push(pa);                                     // la idea que eligió el agente (no regala la respuesta)
+  else if (r.pista_picto && PICTOS[r.pista_picto] && !r.opciones.includes(r.pista_picto)) ideas.push(r.pista_picto);
+  r.pregunta.forEach(c => { if (ideas.length < 3 && !ideas.includes(c)) ideas.push(c); });   // "mira otra vez la pregunta"
+  const falta = nuevo >= 2 ? r.opciones.find(c => r.correctos.includes(c) && !ronda.aciertos.includes(c)) : null;
+  const mini = (c, cls = "") => `<button class="pista-picto ${cls}" data-picto="${c}" aria-label="${PICTOS[c].texto}">
+      <img src="${encodeURI(PICTOS[c].img)}" alt="" onerror="this.outerHTML='<span class=&quot;emoji&quot;>${PICTOS[c].emoji}</span>'">
+      <small>${PICTOS[c].texto}</small></button>`;
+  msg.innerHTML = `<div class="pista-fila"><span class="bombilla">💡</span>
+      <span class="pista-pictos">${ideas.map(c => mini(c)).join("")}${falta ? `<span class="flecha">→</span>${mini(falta, "respuesta")}` : ""}</span></div>
+    <div class="pista-texto"><span>${extra.mensaje || r.pista}</span><button class="oir-pista" aria-label="Escuchar la pista">🔊</button></div>`;
+  msg.dataset.voz = extra.mensaje || r.pista;
   msg.hidden = false;
   voz = extra.mensaje || r.pista;
+  if (subio) sonidoPista();
 
   // 1 · media: se apagan algunas opciones que no van (reduce candidatos)
   if (nuevo >= 1) {
@@ -217,7 +229,6 @@ function aplicarAyuda(nivel, origen, extra = {}) {
 
   // 2 · explícita: se señala la opción correcta
   if (nuevo >= 2) {
-    const falta = r.opciones.find(c => r.correctos.includes(c) && !ronda.aciertos.includes(c));
     if (falta) {
       quitarBrillo();
       document.querySelector(`.opcion[data-clave="${falta}"]`).classList.add("brilla");
@@ -321,7 +332,7 @@ function confeti() {
 function togglePanel(ver) {
   const p = $("panel");
   p.hidden = ver === undefined ? !p.hidden : !ver;
-  if (!p.hidden) pintarPanel();
+  if (!p.hidden) { pintarPanel(); verPestana("Niveles"); if (typeof Admin !== "undefined") Admin.cargarHistorico(); }
 }
 
 function pintarPanel() {
@@ -336,6 +347,7 @@ function pintarPanel() {
     dato(registro.filter(e => e.accion === "revelado").length, "respuestas mostradas") +
     dato(registro.filter(e => e.accion === "decision_agente" && e.accion_agente === "animar").length, "ánimos del agente");
 
+  if (typeof Admin !== "undefined") Admin.pintarMonitoreo(registro);
   const nombre = e => e.pictograma ? e.pictograma.split("+").map(c => PICTOS[c] ? PICTOS[c].texto : c).join(" + ") : "";
   const linea = e => {
     let cls = "info", txt = "";
@@ -369,12 +381,35 @@ $("btnEmpezarNivel").onclick = iniciarReto;
 $("btnContinuar").onclick = continuar;
 $("btnOtraVez").onclick = () => { empezar(); };
 $("btnPista").onclick = pedirPista;
+$("btnAdmin").onclick = () => { togglePanel(true); verPestana("Niveles"); };
 $("btnOir").onclick = () => Voz.decir(RETOS[actual].frase);
 $("btnSonido").onclick = () => {
   Voz.activa = !Voz.activa;
   $("btnSonido").textContent = Voz.activa ? "🔊" : "🔇";
   if (!Voz.activa) Voz.callar();
 };
+
+$("btnEfectos").onclick = () => {
+  Voz.efectos = !Voz.efectos;
+  $("btnEfectos").textContent = Voz.efectos ? "🎵" : "🔕";
+  if (Voz.efectos) sonidoTap();
+};
+// Pista: tocar un pictograma dice su nombre; tocar 🔊 repite la pista
+$("pistaMsg").addEventListener("click", e => {
+  const pic = e.target.closest(".pista-picto");
+  if (pic) { Voz.decir(PICTOS[pic.dataset.picto].texto); return; }
+  if (e.target.closest(".oir-pista")) Voz.decir($("pistaMsg").dataset.voz);
+});
+
+// Panel de administración: pestañas
+document.querySelectorAll("#panel .tabs button").forEach(b => b.onclick = () => verPestana(b.dataset.tab));
+function verPestana(t) {
+  ["Registro", "Niveles"].forEach(n => {
+    $("tab" + n).hidden = n !== t;
+    $("tabBtn" + n).classList.toggle("on", n === t);
+  });
+  if (t === "Niveles" && typeof Admin !== "undefined") Admin.abrir();
+}
 
 // Panel del educador: 3 formas de abrirlo
 let lp = null;
@@ -386,14 +421,14 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") { e.preventDefault(); togglePanel(); }
   if (e.key === "Escape") togglePanel(false);
 });
-if (/[?&]educador/.test(location.search)) togglePanel(true);
+if (/[?&](educador|admin)/.test(location.search)) { togglePanel(true); if (/[?&]admin/.test(location.search)) setTimeout(() => verPestana('Niveles'), 0); }
 
 $("pCerrar").onclick = () => togglePanel(false);
-$("pJson").onclick = () => descargar("pictoviaje_registro.json", "application/json", JSON.stringify(registro, null, 2));
+$("pJson").onclick = () => descargar("pictochoose_registro.json", "application/json", JSON.stringify(registro, null, 2));
 $("pCsv").onclick = () => {
   const cols = ["hora", "escenario", "nivel", "accion", "pictograma", "correcto", "errores", "nivel_ayuda", "nivel_pista", "origen", "evento", "accion_agente", "fuente", "pista_tag", "revelada", "seg"];
   const csv = [cols.join(",")].concat(registro.map(e => cols.map(c => e[c] === undefined ? "" : e[c]).join(","))).join("\n");
-  descargar("pictoviaje_registro.csv", "text/csv", csv);
+  descargar("pictochoose_registro.csv", "text/csv", csv);
 };
 $("pLimpiar").onclick = () => { registro = []; pintarPanel(); };
 
@@ -414,7 +449,7 @@ Voz.decir(fr("saludo"), {
   alBloquear: () => { hintKalli.hidden = false; },
 });
 document.addEventListener("pointerdown", e => {
-  if ($("sInicio").hidden || e.target.closest("#btnJugar, #btnSonido, #marca")) return;
+  if ($("sInicio").hidden || e.target.closest("#btnJugar, #btnSonido, #btnEfectos, #btnAdmin, #marca")) return;
   if (e.target.closest("#inicioKalli") || !hintKalli.hidden) {   // tocaron a Kalli, o el saludo estaba bloqueado
     hintKalli.hidden = true;
     Voz.decir(fr("saludo"));
