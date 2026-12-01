@@ -404,6 +404,8 @@ const Admin = (() => {
   }
 
   function iniciar() {
+    // recordar si el especialista cerró o abrió el asistente (si no, cada cambio lo reabría)
+    raiz().addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("asistente") && asist) asist.abierto = e.target.open; }, true);
     raiz().addEventListener("click", alClick);
     raiz().addEventListener("change", alCambiar);
     raiz().addEventListener("input", e => {                // escribir sin perder el foco: solo actualiza el modelo
