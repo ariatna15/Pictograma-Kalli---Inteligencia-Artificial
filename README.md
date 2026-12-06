@@ -1,7 +1,10 @@
 # PictoChoose · módulo "El Gran Viaje" (Kallpa-Play AI · 1ASI0404)
 
 ## Integrantes
-
+Bravo Torres, Ariatna Ximena | U20241C593 | Product Owner
+Condori Valeriano, Andy Cristian | U20241F798 | Scrum Master
+Quispe Llancay Mijhail Jean Pierre | U20241c515 | Developer
+Yparraguirre Torres, Javier Andre | U202415138 | Developer
 
 ## Estructura
 ```
