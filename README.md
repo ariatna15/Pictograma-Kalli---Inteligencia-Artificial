@@ -1,40 +1,40 @@
 # PictoChoose · módulo "El Gran Viaje" (Kallpa-Play AI · 1ASI0404)
 
-Juego con pictogramas para la Asociación Kallpa. El **agente de IA** decide cómo ayudar al jugador
-(Q-Learning) y qué pista dar (entropía / ganancia de información).
+## Integrantes
+
 
 ## Estructura
 ```
 PictoViaje/
 ├── codigo/
-│   ├── frontend/            LO QUE VE EL JUGADOR (HTML + CSS + JS, sin Python)
-│   │   ├── index.html       estructura de las pantallas
-│   │   ├── css/styles.css   estilos (alto contraste, botones grandes)
-│   │   ├── js/app.js        lógica de la pantalla (turnos, aciertos, pistas)
-│   │   ├── js/voz.js        voz: audios pregrabados de Kalli o, si faltan, voz del navegador
-│   │   ├── js/kalli.js      Kalli, la mascota guía (poses y globo de texto). Elegir "camaleon" o "llama" y el crédito aquí
-│   │   ├── img/mascota/     poses del camaleón: pregunta, idea, lentes, graduado
-│   │   ├── audio/           voz de Kalli en .mp3 (se crea con generar_audios.py)
-│   │   ├── js/api.js        habla con el backend; si no hay backend usa reglas fijas
-│   │   ├── js/datos-respaldo.js   copia de los datos (GENERADA, no editar)
-│   │   └── img/             pictogramas ARASAAC
-│   ├── backend/main.py      SERVIDOR (FastAPI): recibe eventos, devuelve decisiones
-│   ├── backend/generar_audios.py   crea la voz de Kalli con voz neuronal (una sola vez)
-│   └── ia_models/           EL CEREBRO (Python puro, sin web)
-│       ├── entorno.py       estados S, acciones A, carga de datos
-│       ├── entropia.py      BASELINE: pista por ganancia de información
-│       ├── q_learning.py    MODELO PRINCIPAL: tabla Q
-│       ├── simulador.py     jugadores simulados (rápido, normal, lento, frustrable)
-│       ├── entrenar_evaluar.py   entrena (5 semillas) y compara 3 agentes
-│       ├── demo_consola.py  partida guiada paso a paso en la consola (evidencia Hito 2)
-│       ├── agente.py        une Q-Learning + entropía para usarlo en vivo
-│       └── q_table.npy      lo aprendido (se regenera al entrenar)
+│   ├── frontend/           
+│   │   ├── index.html      
+│   │   ├── css/styles.css  
+│   │   ├── js/app.js       
+│   │   ├── js/voz.js      
+│   │   ├── js/kalli.js     
+│   │   ├── img/mascota/    
+│   │   ├── audio/     
+│   │   ├── js/api.js       
+│   │   ├── js/datos-respaldo
+│   │   └── img/             
+│   ├── backend/main.py      
+│   ├── backend/generar_audios.py   
+│   └── ia_models/           
+│       ├── entorno.py       
+│       ├── entropia.py      
+│       ├── q_learning.py   
+│       ├── simulador.py     
+│       ├── entrenar_evaluar.py   
+│       ├── demo_consola.py  
+│       ├── agente.py       
+│       └── q_table.npy      
 ├── datos/
-│   ├── escenarios.json      niveles, retos, mensajes y frases de Kalli  <- EDITAR AQUÍ
-│   ├── pictogramas.json     catálogo con etiquetas (tags) de cada pictograma
-│   └── resultados/          comparacion_agentes.csv, convergencia_semillas.csv,
-│                            politica_aprendida.csv y registro de partidas
-├── docs/                    FLUJO.md, gráficos (convergencia_q.png, comparacion_agentes.png) e informe
+│   ├── escenarios.json     
+│   ├── pictogramas.json    
+│   └── resultados/         
+│                            
+├── docs/      #informe y manual
 └── requirements.txt
 ```
 
@@ -83,13 +83,9 @@ Abrir `http://127.0.0.1:8000/?educador` (o `?admin`, o pulsación larga sobre «
 - Botón 🎵 = efectos de sonido (toque, pista, nivel, acierto); botón 🔊 = voz de Kalli. Se activan por separado.
 
 ## Asistente de niveles y monitoreo (para especialistas)
-- **🧭 Asistente** (pestaña Niveles): el especialista elige cuántos niveles quiere (1–5) y, por nivel, el **tipo** (¿Adónde voy? · ¿Qué llevo? · ¡Imprevisto!), el **tema** (p. ej. playa, parque, colegio, lluvia), la cantidad de **retos**, de **pictogramas por reto** y cuántos hay que elegir. «Generar niveles» arma todo con el catálogo de pictogramas; luego se puede ajustar a mano y «Guardar y aplicar».
+- **🧭 Asistente** (pestaña Niveles): el especialista elige cuántos niveles quiere (1–6) y, por nivel, el **tipo** (¿Adónde voy? · ¿Qué llevo? · ¡Imprevisto!, Cuido mi salud, Voy de compras y, Me cuido y me visto), el **tema** (p. ej. playa, parque, colegio, lluvia), la cantidad de **retos**, de **pictogramas por reto** y cuántos hay que elegir. «Generar niveles» arma todo con el catálogo de pictogramas; luego se puede ajustar a mano y «Guardar y aplicar».
 - Cada nivel muestra cuántos retos y cuántos pictogramas por reto tiene.
 - **Monitoreo** (pestaña Registro): tabla por nivel con retos completados, aciertos, intentos fallidos, pistas, respuestas mostradas y segundos por reto, de la partida actual y del histórico del servidor (`datos/resultados/registro_partidas.jsonl`).
 - Para agregar más situaciones o temas nuevos se agregan pictogramas en `datos/pictogramas.json` y casos en `TIPOS` de `js/admin.js`.
 
-## Pictogramas y niveles nuevos (v8)
-- 21 pictogramas nuevos (salud, compras, higiene, ropa, lugares): `img/necesidad`, `img/lugares`, `img/objetos`, registrados en `datos/pictogramas.json`.
-- Niveles nuevos en el juego: **4 Cuido mi salud**, **5 Voy de compras**, **6 Me cuido y me visto** (en `datos/escenarios.json`; se pueden ocultar desde el panel).
-- El asistente ahora tiene el tipo **¿Qué uso?** y los temas Salud, Compras, Higiene y Ropa.
-- Después de editar los JSON a mano: `python -m codigo.ia_models.exportar_respaldo` (desde la carpeta PictoViaje).
+
